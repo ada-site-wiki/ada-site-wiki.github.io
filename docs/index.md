@@ -1,5 +1,6 @@
 ---
 title: "ADA SITE Wiki"
+description: "Student-maintained descriptions, syllabi, prerequisites, and difficulty ratings for ADA University CS and IT courses."
 ---
 
 # ADA SITE Wiki

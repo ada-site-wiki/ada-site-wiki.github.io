@@ -34,10 +34,50 @@ function courseGroups() {
   }))
 }
 
+const SITE_URL = 'https://ada-site-wiki.github.io'
+const SITE_NAME = 'ADA SITE Wiki'
+const SITE_DESCRIPTION =
+  'Student-maintained descriptions, syllabi, prerequisites, and difficulty ratings for ADA University CS and IT courses.'
+
 export default defineConfig({
-  title: 'ADA SITE Wiki',
-  description: 'Student-maintained description and syllabi of courses for ADA University.',
+  lang: 'en-US',
+  title: SITE_NAME,
+  description: SITE_DESCRIPTION,
+  cleanUrls: true,
+  sitemap: {
+    hostname: SITE_URL,
+  },
   appearance: true,
+  head: [
+    ['meta', { property: 'og:type', content: 'website' }],
+    ['meta', { property: 'og:site_name', content: SITE_NAME }],
+    ['meta', { property: 'og:locale', content: 'en_US' }],
+    ['meta', { name: 'twitter:card', content: 'summary' }],
+  ],
+  transformPageData(pageData) {
+    const cleanPath = pageData.relativePath
+      .replace(/((^|\/)index)?\.md$/, '$2')
+      .replace(/\/$/, '')
+    const canonicalUrl = cleanPath ? `${SITE_URL}/${cleanPath}` : `${SITE_URL}/`
+    const title = pageData.frontmatter.title || pageData.title || SITE_NAME
+    const description =
+      pageData.frontmatter.description ||
+      pageData.description ||
+      (title !== SITE_NAME
+        ? `${title} — ADA University course overview, syllabus, and prerequisites.`
+        : SITE_DESCRIPTION)
+
+    pageData.description = description
+    pageData.frontmatter.head ??= []
+    pageData.frontmatter.head.push(
+      ['link', { rel: 'canonical', href: canonicalUrl }],
+      ['meta', { property: 'og:url', content: canonicalUrl }],
+      ['meta', { property: 'og:title', content: title }],
+      ['meta', { property: 'og:description', content: description }],
+      ['meta', { name: 'twitter:title', content: title }],
+      ['meta', { name: 'twitter:description', content: description }],
+    )
+  },
   themeConfig: {
     nav: [
       { text: 'Home', link: '/' },
