@@ -6,20 +6,88 @@ import { data as graphData } from '../data/courses.data.mjs'
 const NODE_W = 160
 const NODE_H = 48
 const COL_GAP = 22
-const SUBROW_GAP = 30
+const SUBROW_GAP = 36
 const LAYER_GAP = 30
 const FRAME_PAD_X = 18
 const FRAME_PAD_TOP = 34
 const FRAME_PAD_BOTTOM = 16
+const LABEL_GUTTER = 52
 const CANVAS_PAD = 20
+const STAGE_LEFT = CANVAS_PAD + LABEL_GUTTER
 
-const program = ref('cs') // 'cs' | 'it' | 'all'
+const program = ref('cs') // 'cs' | 'it' | 'ce' | 'math'
 const showElectives = ref(false)
 const selectedCode = ref(null)
 const hoveredCode = ref(null)
 const inspectorOpen = ref(false)
 const zoom = ref(1)
 const viewportRef = ref(null)
+
+// Year placement for major electives when toggled on (no separate 5th layer).
+// Each elective lands inside the year frame where students can naturally take it.
+const ELECTIVE_YEAR_HINTS = {
+  cs: {
+    'INFT 4733': 3, // prereqs done by Y2 (MATH 1101, MATH 3501, CSCI 2303)
+    'CSCI 4836': 3, // prereq CSCI 2304 (Y3 Fall)
+    'CSCI 4700': 3, // prereqs MATH 2406, MATH 3501, CSCI 2304 (same as CSCI 3613)
+    'CSCI 3511': 4, // Senior Standing
+    'CSCI 4701': 4, // prereq CSCI 4734 (Sr)
+    'CSCI 4702': 4,
+    'CSCI 4703': 4,
+    'CSCI 4731': 4, // coreq CSCI 3612 (Y4)
+    'CSCI 4734': 4, // Senior Standing
+    'ENCE 4700': 4, // Senior Standing
+    'INFT 3507': 4, // prereq CSCI 3510 (Y3 Spring)
+    'MATH 4700': 4, // Senior Standing (Math core)
+    'MATH 4800': 4,
+  },
+  it: {
+    'CSCI 3509': 3, // Junior Standing
+    'CSCI 3612': 3, // prereq CSCI 3509
+    'CSCI 3613': 3, // prereqs MATH 2406, CSCI 2304
+    'INFT 3506': 3, // prereq INFT 2302
+    'CSCI 4731': 4, // coreq CSCI 3612 (per CS table)
+    'ENCE 4700': 4, // Senior Standing
+    'INFT 3507': 4, // prereq CSCI 2303 (Y3 Spring)
+    'INFT 4732': 4, // prereq CSCI 2303 (Y3 Spring)
+    'INFT 4733': 4, // prereq CSCI 2303 (Y3 Spring)
+    'INFT 4834': 4, // prereq CSCI 3615 (Y3 Fall)
+    'INFT 4836': 4, // Senior Standing
+  },
+  ce: {
+    'ELNG 3500': 3,
+    'ELNG 3501': 3,
+    'ENCE 4807': 3, // prereq MATH 2305 (Y2)
+    'CSCI 3510': 3, // prereq CSCI 2406 (Y3 Fall)
+    'CSCI 2405': 4, // Senior Standing
+    'CSCI 4701': 4, // prereq CSCI 4734 (Sr)
+    'CSCI 4734': 4, // Senior Standing
+    'ENCE 4700': 4, // Senior Standing
+    'ENCE 4733': 4, // Senior Standing; ENCE 3504
+    'ENCE 4735': 4, // ENCE 3608 (Y4); CSCI 4734 (Sr)
+    'ENCE 4833': 4, // Senior Standing
+    'EPEN 4700': 4,
+    'INFT 4700': 4, // Senior Standing
+    'INFT 4732': 4, // prereq CSCI 2303 (Y4 Spring)
+    'INFT 4733': 4, // prereq CSCI 2303 (Y4 Spring)
+    'INFT 4836': 4, // Senior Standing
+    'MENG 4700': 4, // Senior Standing
+  },
+  math: {
+    'MATH 3605': 3,
+    'MATH 3606': 3,
+    'MATH 3607': 3,
+    'MATH 3608': 3,
+    'MATH 3609': 3,
+    'MATH 3610': 3,
+    'MATH 3611': 3,
+    'MATH 3612': 3,
+    'MATH 3613': 3,
+    'MATH 3614': 3,
+    'MATH 4702': 3, // Junior Standing
+    'MATH 4703': 4, // 47xx
+  },
+}
 
 // Curated trunk column hints per program (keeps trunks straight and crossings minimal).
 // Any course added later via PR falls back cleanly to an automatic slot.
@@ -44,6 +112,10 @@ const COLUMN_HINTS = {
     'CSCI 3613': 1,
     'CSCI 3615': 3,
     'CSCI 3510': 5,
+    // Year 3 electives
+    'CSCI 4700': 1,
+    'CSCI 4836': 3,
+    'INFT 4733': 5,
     // Year 4
     'CSCI 3509': 0,
     'CSCI 2408': 2,
@@ -51,19 +123,16 @@ const COLUMN_HINTS = {
     'SITE 4790': 5,
     'SITE 4890': 6,
     'CSCI 3612': 0,
-    // Electives (optional layer 5)
-    'CSCI 4700': 1,
+    // Year 4 electives
+    'CSCI 4731': 0,
+    'CSCI 3511': 1,
     'CSCI 4734': 2,
     'CSCI 4701': 2,
-    'CSCI 4836': 3,
+    'CSCI 4702': 3,
+    'CSCI 4703': 4,
     'INFT 3507': 5,
-    'INFT 4733': 4,
-    'CSCI 3511': 0,
-    'CSCI 4731': 0,
-    'CSCI 4702': 6,
-    'CSCI 4703': 6,
-    'ENCE 4700': 5,
-    'MATH 4700': 1,
+    'ENCE 4700': 6,
+    'MATH 4700': 0,
     'MATH 4800': 1,
   },
   it: {
@@ -86,6 +155,11 @@ const COLUMN_HINTS = {
     'INFT 2303': 5,
     'CSCI 3615': 3,
     'INFT 2405': 5,
+    // Year 3 electives
+    'CSCI 3509': 0,
+    'CSCI 3612': 0,
+    'INFT 3506': 2,
+    'CSCI 3613': 3,
     // Year 4
     'INFT 3611': 0,
     'SITE 4790': 1,
@@ -93,54 +167,93 @@ const COLUMN_HINTS = {
     'INFT 3508': 4,
     'INFT 3609': 5,
     'INFT 3610': 6,
-    // Electives (optional layer 5)
-    'CSCI 3509': 0,
-    'CSCI 3612': 0,
+    // Year 4 electives
     'CSCI 4731': 0,
-    'INFT 3506': 2,
-    'CSCI 3613': 3,
+    'INFT 4836': 1,
     'INFT 4834': 3,
     'INFT 4732': 4,
-    'INFT 4733': 4,
+    'INFT 4733': 5,
     'INFT 3507': 6,
-    'INFT 4836': 1,
-    'ENCE 4700': 6,
+    'ENCE 4700': 2,
   },
-  all: {
+  ce: {
     // Year 1
     'MATH 1111': 0,
     'SITE 1101': 6,
-    // Year 2 (8–9 courses)
+    // Year 2
     'MATH 1222': 0,
     'PHYS 1201': 1,
-    'MATH 2406': 2,
+    'MATH 2305': 2,
     'MATH 3501': 3,
     'CSCI 1101': 4,
     'MATH 1101': 5,
     'ENCE 2301': 6,
-    'CSCI 2303': 7,
-    'INFT 2404': 8,
+    'CHEM 1201': 7,
+    'PHYS 2202': 1,
     'CSCI 1202': 4,
     // Year 3
-    'INFT 2302': 3,
+    'MATH 2406': 0,
+    'ENCE 2402': 1,
+    'ENCE 4710': 2,
     'CSCI 2304': 4,
     'CSCI 2406': 6,
-    'INFT 2303': 7,
-    'CSCI 3613': 2,
-    'CSCI 3615': 4,
+    'ENCE 3504': 1,
+    // Year 3 electives
+    'ENCE 4807': 2,
+    'ELNG 3500': 3,
+    'ELNG 3501': 5,
     'CSCI 3510': 6,
-    'INFT 2405': 7,
     // Year 4
-    'CSCI 3509': 0,
-    'INFT 3611': 1,
-    'CSCI 2408': 3,
-    'CSCI 2407': 5,
-    'INFT 3508': 6,
-    'INFT 3609': 7,
-    'INFT 3610': 8,
-    'CSCI 3612': 0,
-    'SITE 4790': 3,
-    'SITE 4890': 5,
+    'ENCE 3608': 1,
+    'SITE 4790': 2,
+    'SITE 4890': 3,
+    'CSCI 2303': 5,
+    'ENCE 4731': 6,
+    'ENCE 4709': 1,
+    // Year 4 electives
+    'ENCE 4733': 0,
+    'CSCI 4734': 1,
+    'ENCE 4735': 1,
+    'CSCI 4701': 2,
+    'CSCI 2405': 3,
+    'ENCE 4700': 4,
+    'INFT 4732': 5,
+    'INFT 4733': 6,
+    'ENCE 4833': 7,
+    'EPEN 4700': 0,
+    'INFT 4700': 2,
+    'INFT 4836': 3,
+    'MENG 4700': 4,
+  },
+  math: {
+    // Year 1
+    'MATH 1111': 0,
+    'SITE 1101': 5,
+    // Year 2
+    'MATH 1222': 0,
+    'MATH 2402': 1,
+    'MATH 2404': 2,
+    'PHYS 1201': 3,
+    'MATH 1101': 4,
+    'MATH 3501': 5,
+    'MATH 2403': 6,
+    'CSCI 1101': 7,
+    // Year 3
+    'MATH 3502': 0,
+    'MATH 2305': 1,
+    'MATH 2406': 2,
+    'MATH 3600': 3,
+    'MATH 2300': 4,
+    'MATH 3504': 5,
+    // Year 4
+    'MATH 3604': 0,
+    'MATH 3601': 1,
+    'MATH 2401': 4,
+    'MATH 4700': 5,
+    'MATH 4800': 6,
+    'MATH 4890': 7,
+    // Year 4 elective
+    'MATH 4703': 1,
   },
 }
 
@@ -149,8 +262,14 @@ const LAYER_LABELS = {
   2: { label: 'Year 2', meta: 'Core fundamentals' },
   3: { label: 'Year 3', meta: 'Intermediate & systems' },
   4: { label: 'Year 4', meta: 'Advanced & capstone' },
-  5: { label: 'Major Electives', meta: 'Optional' },
 }
+
+const PROGRAM_TABS = [
+  { id: 'cs', label: 'CS' },
+  { id: 'it', label: 'IT' },
+  { id: 'ce', label: 'CE' },
+  { id: 'math', label: 'Math' },
+]
 
 const coursesByCode = computed(() => {
   const m = new Map()
@@ -158,27 +277,50 @@ const coursesByCode = computed(() => {
   return m
 })
 
-function courseLayer(c, prog) {
+function rawProgramYear(c, prog) {
   if (prog === 'cs') return c.csYear
   if (prog === 'it') return c.itYear
-  if (c.csYear != null && c.itYear != null) {
-    // Prefer core year over elective if it's core in either program
-    const a = c.csYear <= 4 ? c.csYear : 99
-    const b = c.itYear <= 4 ? c.itYear : 99
-    const best = Math.min(a, b)
-    return best === 99 ? 5 : best
+  if (prog === 'ce') return c.ceYear
+  if (prog === 'math') return c.mathYear
+  return null
+}
+
+function inferElectiveYear(c, prog, seen = new Set()) {
+  const hinted = ELECTIVE_YEAR_HINTS[prog]?.[c.code]
+  if (hinted != null) return hinted
+  if (seen.has(c.code)) return 3
+  seen.add(c.code)
+  if (c.standing === 'Senior') return 4
+  let best = 3
+  const num = parseInt(c.code.split(' ')[1] ?? '', 10)
+  if (c.standing !== 'Junior' && num >= 4000) best = 4
+  for (const e of graphData.edges) {
+    if (e.target === c.code) {
+      const src = coursesByCode.value.get(e.source)
+      if (!src) continue
+      const sy = rawProgramYear(src, prog)
+      if (sy == null) continue
+      const srcLayer = sy <= 4 ? sy : inferElectiveYear(src, prog, seen)
+      if (srcLayer > best) best = srcLayer
+    }
   }
-  return c.csYear ?? c.itYear ?? null
+  return Math.min(4, best)
+}
+
+function courseLayerInfo(c, prog) {
+  const raw = rawProgramYear(c, prog)
+  if (raw == null) return null
+  if (raw <= 4) return { layer: raw, isElective: false }
+  return { layer: inferElectiveYear(c, prog), isElective: true }
 }
 
 const visibleCourses = computed(() => {
-  const maxLayer = showElectives.value ? 5 : 4
   const out = []
   for (const c of graphData.courses) {
-    const layer = courseLayer(c, program.value)
-    if (layer != null && layer <= maxLayer) {
-      out.push({ ...c, layer })
-    }
+    const info = courseLayerInfo(c, program.value)
+    if (!info) continue
+    if (info.isElective && !showElectives.value) continue
+    out.push({ ...c, layer: info.layer, isElective: info.isElective })
   }
   return out
 })
@@ -237,37 +379,37 @@ function roundedPath(points, radius = 6) {
   return d
 }
 
-// Compute complete 4-layer (or 5-layer with electives) forest layout + collision-free edge paths
+// Compute complete 4-layer forest layout (electives slot inside their natural year frame)
 const layout = computed(() => {
   const courses = visibleCourses.value
   const edges = visibleEdges.value
-  const maxLayer = showElectives.value ? 5 : 4
   const hints = COLUMN_HINTS[program.value] ?? {}
   const layerIds = [1, 2, 3, 4]
-  if (maxLayer === 5 && courses.some((c) => c.layer === 5)) layerIds.push(5)
 
-  // Group courses by layer
-  const byLayer = new Map()
-  for (const id of layerIds) byLayer.set(id, [])
+  // Group courses by year layer, keeping core and electives separated
+  // so toggling electives never shifts core column positions horizontally.
+  const byLayerCore = new Map()
+  const byLayerElect = new Map()
+  for (const id of layerIds) {
+    byLayerCore.set(id, [])
+    byLayerElect.set(id, [])
+  }
   for (const c of courses) {
-    if (byLayer.has(c.layer)) byLayer.get(c.layer).push(c)
+    if (!byLayerCore.has(c.layer)) continue
+    if (c.isElective) byLayerElect.get(c.layer).push(c)
+    else byLayerCore.get(c.layer).push(c)
   }
 
-  // Build core column width from layers 1-4 so toggling electives never stretches the tree horizontally
   const layerSubrows = new Map()
   let coreMaxCols = 0
 
-  const placeLayer = (id, capCols = null) => {
-    const items = byLayer.get(id)
-    const inLayerSet = new Set(items.map((c) => c.code))
+  const relaxSubrows = (items, inSet) => {
     const depth = new Map()
     for (const c of items) depth.set(c.code, 0)
-
-    // Relax longest-path depths inside the layer (safe against accidental cycles)
     for (let iter = 0; iter < items.length + 1; iter++) {
       let changed = false
       for (const e of edges) {
-        if (inLayerSet.has(e.source) && inLayerSet.has(e.target)) {
+        if (inSet.has(e.source) && inSet.has(e.target)) {
           const next = (depth.get(e.source) ?? 0) + 1
           if (next > (depth.get(e.target) ?? 0)) {
             depth.set(e.target, next)
@@ -277,81 +419,30 @@ const layout = computed(() => {
       }
       if (!changed) break
     }
-
     const rowMap = new Map()
     for (const c of items) {
       const d = depth.get(c.code) ?? 0
       if (!rowMap.has(d)) rowMap.set(d, [])
       rowMap.get(d).push(c)
     }
+    return Array.from(rowMap.keys())
+      .sort((a, b) => a - b)
+      .map((d) =>
+        rowMap.get(d).sort((a, b) => {
+          const ha = hints[a.code] ?? 99
+          const hb = hints[b.code] ?? 99
+          if (ha !== hb) return ha - hb
+          return a.code.localeCompare(b.code)
+        }),
+      )
+  }
 
+  // First pass: lay out core courses in Years 1-4 to lock coreMaxCols
+  for (const id of layerIds) {
+    const coreItems = byLayerCore.get(id)
+    const coreSet = new Set(coreItems.map((c) => c.code))
     const rows = []
-    const depths = Array.from(rowMap.keys()).sort((a, b) => a - b)
-    for (const d of depths) {
-      const rowItems = rowMap.get(d)
-      rowItems.sort((a, b) => {
-        const ha = hints[a.code] ?? 99
-        const hb = hints[b.code] ?? 99
-        if (ha !== hb) return ha - hb
-        return a.code.localeCompare(b.code)
-      })
-
-      if (capCols != null && rowItems.length > capCols) {
-        // Wrap electives cleanly into rows matching the core column width.
-        // Place items with incoming edges from Years 1-4 near their hinted columns in the first row.
-        const hasCoreIncoming = new Set(
-          edges.filter((e) => !inLayerSet.has(e.source) && inLayerSet.has(e.target)).map((e) => e.target),
-        )
-        const priority = rowItems.filter((c) => hasCoreIncoming.has(c.code))
-        const rest = rowItems.filter((c) => !hasCoreIncoming.has(c.code))
-
-        // First wrapped row: align priority electives under their trunk hints
-        const firstPlaced = []
-        const usedFirst = new Set()
-        for (const c of priority) {
-          let col = Math.min(capCols - 1, Math.max(0, hints[c.code] ?? 0))
-          if (usedFirst.has(col)) {
-            let offset = 1
-            while (usedFirst.has(col + offset) && (col - offset < 0 || usedFirst.has(col - offset))) offset++
-            if (col + offset < capCols && !usedFirst.has(col + offset)) col = col + offset
-            else if (col - offset >= 0 && !usedFirst.has(col - offset)) col = col - offset
-          }
-          if (col < capCols && !usedFirst.has(col)) {
-            usedFirst.add(col)
-            firstPlaced.push({ course: c, col })
-          } else {
-            rest.unshift(c)
-          }
-        }
-        // Fill remaining open slots in row 0 with rest items
-        const remaining = []
-        for (const c of rest) {
-          let slot = -1
-          for (let col = 0; col < capCols; col++) {
-            if (!usedFirst.has(col)) {
-              slot = col
-              break
-            }
-          }
-          if (slot !== -1) {
-            usedFirst.add(slot)
-            firstPlaced.push({ course: c, col: slot })
-          } else {
-            remaining.push(c)
-          }
-        }
-        firstPlaced.sort((a, b) => a.col - b.col)
-        rows.push(firstPlaced)
-
-        // Subsequent wrapped rows left-to-right
-        for (let i = 0; i < remaining.length; i += capCols) {
-          const chunk = remaining.slice(i, i + capCols)
-          rows.push(chunk.map((course, col) => ({ course, col })))
-        }
-        continue
-      }
-
-      // Place each item at its hinted column (wrapping only if slot is occupied)
+    for (const rowItems of relaxSubrows(coreItems, coreSet)) {
       const placed = []
       const used = new Set()
       for (const c of rowItems) {
@@ -365,12 +456,8 @@ const layout = computed(() => {
           if (col - offset >= 0 && !used.has(col - offset)) col = col - offset
           else col = col + offset
         }
-        if (capCols != null && col >= capCols) {
-          col = 0
-          while (used.has(col) && col < capCols) col++
-        }
         used.add(col)
-        if (capCols == null && col + 1 > coreMaxCols) coreMaxCols = col + 1
+        if (col + 1 > coreMaxCols) coreMaxCols = col + 1
         placed.push({ course: c, col })
       }
       placed.sort((a, b) => a.col - b.col)
@@ -379,16 +466,72 @@ const layout = computed(() => {
     layerSubrows.set(id, rows)
   }
 
-  for (const id of layerIds) {
-    if (id <= 4) placeLayer(id, null)
-  }
   const gridCols = Math.max(coreMaxCols, 4)
-  if (layerIds.includes(5)) {
-    placeLayer(5, gridCols)
+
+  // Second pass: append elective subrows inside each year frame, wrapped to gridCols
+  for (const id of layerIds) {
+    const electItems = byLayerElect.get(id)
+    if (electItems.length === 0) continue
+    const electSet = new Set(electItems.map((c) => c.code))
+    const rows = layerSubrows.get(id)
+    for (const rowItems of relaxSubrows(electItems, electSet)) {
+      const hasIncoming = new Set(
+        edges.filter((e) => !electSet.has(e.source) && electSet.has(e.target)).map((e) => e.target),
+      )
+      const priority = rowItems.filter((c) => hasIncoming.has(c.code))
+      const rest = rowItems.filter((c) => !hasIncoming.has(c.code))
+
+      const firstPlaced = []
+      const usedFirst = new Set()
+      for (const c of priority) {
+        let col = Math.min(gridCols - 1, Math.max(0, hints[c.code] ?? 0))
+        if (usedFirst.has(col)) {
+          let offset = 1
+          while (usedFirst.has(col + offset) && (col - offset < 0 || usedFirst.has(col - offset))) offset++
+          if (col + offset < gridCols && !usedFirst.has(col + offset)) col = col + offset
+          else if (col - offset >= 0 && !usedFirst.has(col - offset)) col = col - offset
+        }
+        if (col < gridCols && !usedFirst.has(col)) {
+          usedFirst.add(col)
+          firstPlaced.push({ course: c, col })
+        } else {
+          rest.unshift(c)
+        }
+      }
+      const remaining = []
+      for (const c of rest) {
+        let slot = hints[c.code]
+        if (slot != null && slot >= 0 && slot < gridCols && !usedFirst.has(slot)) {
+          usedFirst.add(slot)
+          firstPlaced.push({ course: c, col: slot })
+          continue
+        }
+        let open = -1
+        for (let col = 0; col < gridCols; col++) {
+          if (!usedFirst.has(col)) {
+            open = col
+            break
+          }
+        }
+        if (open !== -1) {
+          usedFirst.add(open)
+          firstPlaced.push({ course: c, col: open })
+        } else {
+          remaining.push(c)
+        }
+      }
+      firstPlaced.sort((a, b) => a.col - b.col)
+      rows.push(firstPlaced)
+
+      for (let i = 0; i < remaining.length; i += gridCols) {
+        const chunk = remaining.slice(i, i + gridCols)
+        rows.push(chunk.map((course, col) => ({ course, col })))
+      }
+    }
   }
   const contentW = gridCols * NODE_W + (gridCols - 1) * COL_GAP
   const frameW = contentW + FRAME_PAD_X * 2
-  const totalW = frameW + CANVAS_PAD * 2
+  const totalW = STAGE_LEFT + frameW + CANVAS_PAD
 
   // Compute Y coordinates for every layer frame & node
   const frames = []
@@ -409,9 +552,8 @@ const layout = computed(() => {
       const rIdx = globalRow++
       rowBounds.push({ top: innerY, bottom: innerY + NODE_H })
 
-      // For Layer 5 (electives) when showing electives, allow wrapping cleanly at gridCols
       for (const { course, col } of placedRow) {
-        const x = CANVAS_PAD + FRAME_PAD_X + col * (NODE_W + COL_GAP)
+        const x = STAGE_LEFT + FRAME_PAD_X + col * (NODE_W + COL_GAP)
         const y = innerY
         const node = {
           ...course,
@@ -433,12 +575,12 @@ const layout = computed(() => {
 
     const frameH = innerY - frameY + FRAME_PAD_BOTTOM
     const info = LAYER_LABELS[id] ?? { label: `Year ${id}`, meta: '' }
-    const count = byLayer.get(id).length
+    const count = byLayerCore.get(id).length + byLayerElect.get(id).length
     frames.push({
       id,
       label: info.label,
       meta: `${count} course${count === 1 ? '' : 's'}`,
-      x: CANVAS_PAD,
+      x: STAGE_LEFT,
       y: frameY,
       w: frameW,
       h: frameH,
@@ -451,9 +593,9 @@ const layout = computed(() => {
 
   // Precompute column gutter X coordinates (midway between adjacent columns + outer margins)
   const gutterX = (g) => {
-    if (g < 0) return CANVAS_PAD + FRAME_PAD_X / 2
-    if (g >= gridCols - 1) return CANVAS_PAD + FRAME_PAD_X + contentW + FRAME_PAD_X / 2
-    return CANVAS_PAD + FRAME_PAD_X + g * (NODE_W + COL_GAP) + NODE_W + COL_GAP / 2
+    if (g < 0) return STAGE_LEFT + FRAME_PAD_X / 2
+    if (g >= gridCols - 1) return STAGE_LEFT + FRAME_PAD_X + contentW + FRAME_PAD_X / 2
+    return STAGE_LEFT + FRAME_PAD_X + g * (NODE_W + COL_GAP) + NODE_W + COL_GAP / 2
   }
 
   // Spread outgoing/incoming ports slightly when multiple edges attach to same node
@@ -673,27 +815,34 @@ const selectedCourse = computed(() => {
   return coursesByCode.value.get(selectedCode.value) ?? null
 })
 
+const programCodeSet = computed(
+  () => new Set(graphData.courses.filter((c) => rawProgramYear(c, program.value) != null).map((c) => c.code)),
+)
+
 const selectedIncoming = computed(() => {
   if (!selectedCode.value) return []
+  const allowed = programCodeSet.value
   return graphData.edges
-    .filter((e) => e.target === selectedCode.value)
+    .filter((e) => e.target === selectedCode.value && allowed.has(e.source))
     .map((e) => ({ ...e, course: coursesByCode.value.get(e.source) }))
     .filter((e) => e.course)
 })
 
 const selectedOutgoing = computed(() => {
   if (!selectedCode.value) return []
+  const allowed = programCodeSet.value
   return graphData.edges
-    .filter((e) => e.source === selectedCode.value)
+    .filter((e) => e.source === selectedCode.value && allowed.has(e.target))
     .map((e) => ({ ...e, course: coursesByCode.value.get(e.target) }))
     .filter((e) => e.course)
 })
 
 function selectNode(code) {
   const c = coursesByCode.value.get(code)
-  if (c && !visibleCodeSet.value.has(code)) {
-    const l = courseLayer(c, program.value)
-    if (l === 5) showElectives.value = true
+  if (!c || !programCodeSet.value.has(code)) return
+  if (!visibleCodeSet.value.has(code)) {
+    const info = courseLayerInfo(c, program.value)
+    if (info?.isElective) showElectives.value = true
   }
   selectedCode.value = code
   inspectorOpen.value = true
@@ -738,15 +887,18 @@ function nodeClass(n) {
   const classes = ['cm-node']
   if (n.code === selectedCode.value) classes.push('is-selected')
   if (n.code === hoveredCode.value) classes.push('is-hovered')
-  if (n.layer === 5) classes.push('is-elective')
+  if (n.isElective) classes.push('is-elective')
   if (rel && !rel.nodes.has(n.code)) classes.push('is-dimmed')
   return classes
 }
 
 function yearLabel(c) {
-  const cs = c.csYear ? (c.csYear <= 4 ? `CS Y${c.csYear}` : 'CS Elect') : null
-  const it = c.itYear ? (c.itYear <= 4 ? `IT Y${c.itYear}` : 'IT Elect') : null
-  return [cs, it].filter(Boolean).join(' · ') || '—'
+  const labels = []
+  if (c.csYear) labels.push(c.csYear <= 4 ? `CS Y${c.csYear}` : `CS Elect (Y${inferElectiveYear(c, 'cs')})`)
+  if (c.itYear) labels.push(c.itYear <= 4 ? `IT Y${c.itYear}` : `IT Elect (Y${inferElectiveYear(c, 'it')})`)
+  if (c.ceYear) labels.push(c.ceYear <= 4 ? `CE Y${c.ceYear}` : `CE Elect (Y${inferElectiveYear(c, 'ce')})`)
+  if (c.mathYear) labels.push(c.mathYear <= 4 ? `Math Y${c.mathYear}` : `Math Elect (Y${inferElectiveYear(c, 'math')})`)
+  return labels.join(' · ') || '—'
 }
 
 function onKeyDown(ev) {
@@ -760,37 +912,46 @@ function onKeyDown(ev) {
 function isElectiveInView(code) {
   const c = coursesByCode.value.get(code)
   if (!c) return false
-  return courseLayer(c, program.value) === 5
+  return Boolean(courseLayerInfo(c, program.value)?.isElective)
+}
+
+function syncProgramFromHash() {
+  const hash = window.location.hash.replace('#', '').toLowerCase()
+  if (PROGRAM_TABS.some((t) => t.id === hash) && program.value !== hash) {
+    program.value = hash
+  }
 }
 
 watch(program, () => {
   selectedCode.value = null
   hoveredCode.value = null
   inspectorOpen.value = false
+  if (typeof window !== 'undefined' && window.location.hash !== `#${program.value}`) {
+    window.history.replaceState(null, '', `#${program.value}`)
+  }
   requestAnimationFrame(() => fitToWidth())
 })
 
 watch(showElectives, () => {
   if (selectedCode.value && !visibleCodeSet.value.has(selectedCode.value)) {
     selectedCode.value = null
+    inspectorOpen.value = false
   }
   requestAnimationFrame(() => fitToWidth())
 })
 
 onMounted(() => {
-  // Read optional URL hash (#cs, #it, #all)
-  const hash = window.location.hash.replace('#', '').toLowerCase()
-  if (hash === 'cs' || hash === 'it' || hash === 'all') {
-    program.value = hash
-  }
+  syncProgramFromHash()
   fitToWidth()
   window.addEventListener('resize', fitToWidth)
   window.addEventListener('keydown', onKeyDown)
+  window.addEventListener('hashchange', syncProgramFromHash)
 })
 
 onUnmounted(() => {
   window.removeEventListener('resize', fitToWidth)
   window.removeEventListener('keydown', onKeyDown)
+  window.removeEventListener('hashchange', syncProgramFromHash)
 })
 </script>
 
@@ -798,28 +959,33 @@ onUnmounted(() => {
   <div class="cm-shell">
     <div class="cm-workspace">
       <div class="cm-canvas-wrap">
-        <div class="cm-float-left" role="tablist" aria-label="Program">
-          <button
-            type="button"
-            role="tab"
-            :aria-selected="program === 'cs'"
-            :class="['cm-tab', { 'is-active': program === 'cs' }]"
-            @click="program = 'cs'"
-          >
-            CS
-          </button>
-          <button
-            type="button"
-            role="tab"
-            :aria-selected="program === 'it'"
-            :class="['cm-tab', { 'is-active': program === 'it' }]"
-            @click="program = 'it'"
-          >
-            IT
-          </button>
-        </div>
+        <div class="cm-controls">
+          <div class="cm-controls-left">
+            <div class="cm-tabs" role="tablist" aria-label="Program">
+              <button
+                v-for="tab in PROGRAM_TABS"
+                :key="tab.id"
+                type="button"
+                role="tab"
+                :aria-selected="program === tab.id"
+                :class="['cm-tab', { 'is-active': program === tab.id }]"
+                @click="program = tab.id"
+              >
+                {{ tab.label }}
+              </button>
+            </div>
+            <button
+              type="button"
+              class="cm-tab cm-elect-toggle"
+              :aria-pressed="showElectives"
+              :class="{ 'is-active': showElectives }"
+              title="Show or hide major electives inside their year"
+              @click="showElectives = !showElectives"
+            >
+              {{ showElectives ? '− Electives' : '+ Electives' }}
+            </button>
+          </div>
 
-        <div class="cm-float-right">
           <div class="cm-zoom">
             <button type="button" class="cm-btn" aria-label="Zoom out" @click="adjustZoom(-0.1)">−</button>
             <button type="button" class="cm-btn" title="Fit to width" @click="fitToWidth">{{ Math.round(zoom * 100) }}%</button>
@@ -1050,11 +1216,32 @@ onUnmounted(() => {
   display: flex;
 }
 
-.cm-float-left {
+.cm-controls {
   position: absolute;
-  top: 12px;
+  top: 10px;
   left: 12px;
+  right: 12px;
   z-index: 15;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.cm-controls-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.cm-controls .cm-zoom {
+  pointer-events: auto;
+}
+
+.cm-tabs {
   display: inline-flex;
   align-items: center;
   border: 1px solid var(--vp-c-divider);
@@ -1063,21 +1250,15 @@ onUnmounted(() => {
   overflow: hidden;
 }
 
-.cm-float-right {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 15;
-  display: inline-flex;
-  align-items: center;
-}
-
-.cm-tabs {
-  display: inline-flex;
-  align-items: center;
+.cm-elect-toggle {
   border: 1px solid var(--vp-c-divider);
   border-radius: 6px;
-  overflow: hidden;
+  background: var(--vp-c-bg);
+}
+
+.cm-elect-toggle.is-active {
+  border-style: dashed;
+  border-color: var(--vp-c-brand-1);
 }
 
 .cm-tab {
@@ -1192,10 +1373,12 @@ onUnmounted(() => {
 .cm-frame-header {
   position: absolute;
   top: 0;
-  left: -46px;
+  left: -48px;
+  width: 42px;
   height: 100%;
   display: flex;
   align-items: center;
+  justify-content: flex-end;
 }
 
 .cm-frame-label {
@@ -1496,6 +1679,12 @@ onUnmounted(() => {
     bottom: 0;
     z-index: 30;
     width: min(300px, 88vw);
+  }
+}
+
+@media (max-width: 520px) {
+  .cm-canvas {
+    padding-top: 68px;
   }
 }
 </style>

@@ -59,6 +59,8 @@ function parseDeps(raw, kindDefault) {
 function loadCourses() {
   const csYears = parseProgramYears('cs/index.md')
   const itYears = parseProgramYears('it/index.md')
+  const ceYears = parseProgramYears('ce/index.md')
+  const mathYears = parseProgramYears('math/index.md')
   const coursesDir = path.join(DOCS_DIR, 'courses')
   const courses = []
   const byCode = new Map()
@@ -76,11 +78,18 @@ function loadCourses() {
       return m ? m[1].trim() : ''
     }
 
-    const prerequisitesRaw = field('Prerequisites')
-    const corequisitesRaw = field('Corequisites')
-    const antirequisitesRaw = field('Antirequisites')
-    const programsRaw = field('Programs')
-    const difficultyRaw = field('Difficulty').replace(/`/g, '').trim()
+    const stripInlineMd = (s) =>
+      s
+        .replace(/\*\*([^*]+)\*\*/g, '$1')
+        .replace(/\*([^*]+)\*/g, '$1')
+        .replace(/`([^`]+)`/g, '$1')
+        .trim()
+
+    const prerequisitesRaw = stripInlineMd(field('Prerequisites'))
+    const corequisitesRaw = stripInlineMd(field('Corequisites'))
+    const antirequisitesRaw = stripInlineMd(field('Antirequisites'))
+    const programsRaw = stripInlineMd(field('Programs'))
+    const difficultyRaw = stripInlineMd(field('Difficulty'))
 
     const standing = /Senior Standing/i.test(prerequisitesRaw)
       ? 'Senior'
@@ -93,6 +102,8 @@ function loadCourses() {
 
     const csYear = csYears[code] ?? null
     const itYear = itYears[code] ?? null
+    const ceYear = ceYears[code] ?? null
+    const mathYear = mathYears[code] ?? null
 
     const course = {
       code,
@@ -101,6 +112,8 @@ function loadCourses() {
       href: `/courses/${slug}`,
       csYear,
       itYear,
+      ceYear,
+      mathYear,
       programsRaw,
       prerequisitesRaw: prerequisitesRaw || 'None',
       corequisitesRaw: corequisitesRaw || '',
@@ -136,7 +149,7 @@ function loadCourses() {
 }
 
 export default {
-  watch: ['../../courses/*.md', '../../cs/index.md', '../../it/index.md'],
+  watch: ['../../courses/*.md', '../../cs/index.md', '../../it/index.md', '../../ce/index.md', '../../math/index.md'],
   load() {
     return loadCourses()
   },

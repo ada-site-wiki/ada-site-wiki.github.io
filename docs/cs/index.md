@@ -20,10 +20,10 @@ General education courses (`WRIT`, `COMM`, `SOCS`/`HIST`/`LITR`/`CULT`/`MUSC`, `
 | Course | Title | Prerequisites | Difficulty | Syllabus |
 | --- | --- | --- | --- | --- |
 | [MATH 1222](../courses/math-1222.md) | Calculus II | MATH 1111 | `TODO` | Yes |
-| [MATH 1101](../courses/math-1101.md) | Discrete Structures | — | `TODO` | — |
+| [MATH 1101](../courses/math-1101.md) | Discrete Structures | — | `TODO` | Yes |
 | [PHYS 1201](../courses/phys-1201.md) | Physics I | MATH 1111 | `TODO` | Yes |
 | [CSCI 1101](../courses/csci-1101.md) | Programming Principles I | — | `TODO` | Yes |
-| [CSCI 2303](../courses/csci-2303.md) | Introduction to Computer Networks | — | `TODO` | — |
+| [CSCI 2303](../courses/csci-2303.md) | Introduction to Computer Networks | — | `TODO` | Yes |
 | [ENCE 2301](../courses/ence-2301.md) | Digital Logic Design | — | `TODO` | — |
 | [MATH 3501](../courses/math-3501.md) | Linear Algebra | — | `TODO` | Yes |
 | [CSCI 1202](../courses/csci-1202.md) | Programming Principles II | CSCI 1101 | `TODO` | Yes |
@@ -65,5 +65,5 @@ General education courses (`WRIT`, `COMM`, `SOCS`/`HIST`/`LITR`/`CULT`/`MUSC`, `
 | [ENCE 4700](../courses/ence-4700.md) | Introduction to FPGA Design | Senior Standing | `TODO` | — |
 | [INFT 3507](../courses/inft-3507.md) | Principles of Distributed Systems | CSCI 2303; CSCI 3510 or INFT 2404 | `TODO` | — |
 | [INFT 4733](../courses/inft-4733.md) | Cryptography & Network Security | MATH 1101; MATH 3501; CSCI 2303 | `TODO` | — |
-| [MATH 4700](../courses/math-4700.md) | Numerical Analysis | — | `TODO` | — |
+| [MATH 4700](../courses/math-4700.md) | Numerical Analysis | — *(Senior Standing per Math core)* | `TODO` | — |
 | [MATH 4800](../courses/math-4800.md) | Optimization Methods | — | `TODO` | — |

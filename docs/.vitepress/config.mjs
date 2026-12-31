@@ -7,9 +7,12 @@ function courseGroups() {
   const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../courses')
   const groups = {
     CSCI: [],
+    INFT: [],
     SITE: [],
     ENCE: [],
+    ELNG: [],
     'MATH & PHYS': [],
+    OTHER: [],
   }
   for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.md') && f !== 'index.md').sort()) {
     const raw = fs.readFileSync(path.join(dir, file), 'utf8')
@@ -23,9 +26,12 @@ function courseGroups() {
     const text = shortName ? `${code} ${shortName}` : code
     const item = { text, link: `/courses/${slug}` }
     if (dept === 'CSCI') groups.CSCI.push(item)
+    else if (dept === 'INFT') groups.INFT.push(item)
     else if (dept === 'SITE') groups.SITE.push(item)
     else if (dept === 'ENCE') groups.ENCE.push(item)
-    else groups['MATH & PHYS'].push(item)
+    else if (dept === 'ELNG' || dept === 'ECNG') groups.ELNG.push(item)
+    else if (dept === 'MATH' || dept === 'PHYS') groups['MATH & PHYS'].push(item)
+    else groups.OTHER.push(item)
   }
   return Object.entries(groups).filter(([, items]) => items.length > 0).map(([text, items]) => ({
     text,
@@ -37,7 +43,7 @@ function courseGroups() {
 const SITE_URL = 'https://ada-site-wiki.github.io'
 const SITE_NAME = 'ADA SITE Wiki'
 const SITE_DESCRIPTION =
-  'Student-maintained descriptions, syllabi, prerequisites, and difficulty ratings for ADA University CS and IT courses.'
+  'Student-maintained descriptions, syllabi, prerequisites, and difficulty ratings for ADA University SITE courses (CS, IT, CE, Math, EE).'
 
 export default defineConfig({
   lang: 'en-US',
@@ -81,8 +87,16 @@ export default defineConfig({
   themeConfig: {
     nav: [
       { text: 'Home', link: '/' },
-      { text: 'BS in CS', link: '/cs/' },
-      { text: 'BS in IT', link: '/it/' },
+      {
+        text: 'Majors',
+        items: [
+          { text: 'BS in Computer Science', link: '/cs/' },
+          { text: 'BS in Information Technologies', link: '/it/' },
+          { text: 'BS in Computer Engineering', link: '/ce/' },
+          { text: 'BS in Mathematics', link: '/math/' },
+          { text: 'BS in Electrical & Electronics Engineering', link: '/ee/' },
+        ],
+      },
       { text: 'Course Map', link: '/map' },
       { text: 'Contributing', link: '/contributing' },
     ],
@@ -95,6 +109,9 @@ export default defineConfig({
         items: [
           { text: 'BS in Computer Science', link: '/cs/' },
           { text: 'BS in Information Technologies', link: '/it/' },
+          { text: 'BS in Computer Engineering', link: '/ce/' },
+          { text: 'BS in Mathematics', link: '/math/' },
+          { text: 'BS in Electrical & Electronics Engineering', link: '/ee/' },
         ],
       },
       {
