@@ -13,7 +13,7 @@ General education courses (`WRIT`, `COMM`, `SOCS`/`HIST`/`LITR`/`CULT`/`MUSC`, `
 | Course | Title | Prerequisites | Difficulty | Syllabus |
 | --- | --- | --- | --- | --- |
 | [SITE 1101](../courses/site-1101.md) | Principles of Information Systems | — | `TODO` | Yes |
-| [MATH 1111](../courses/math-1111.md) | Calculus I | — | `TODO` | — |
+| [MATH 1111](../courses/math-1111.md) | Calculus I | — | `TODO` | Yes |
 
 ## Year 2
 
