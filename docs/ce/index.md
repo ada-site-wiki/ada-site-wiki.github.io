@@ -28,16 +28,16 @@ General education courses (`WRIT`, `COMM`, `SOCS`/`HIST`/`LITR`/`CULT`/`MUSC`, `
 | [MATH 2305](../courses/math-2305.md) | Ordinary Differential Equations | MATH 1111 | `TODO` | — |
 | [PHYS 2202](../courses/phys-2202.md) | Physics II | PHYS 1201 | `TODO` | — |
 | [CSCI 1202](../courses/csci-1202.md) | Programming Principles II | CSCI 1101 | `TODO` | Yes |
-| [ENCE 2301](../courses/ence-2301.md) | Digital Logic Design | — | `TODO` | — |
+| [ENCE 2301](../courses/ence-2301.md) | Digital Logic Design | — | `TODO` | Yes |
 
 ## Year 3
 
 | Course | Title | Prerequisites | Difficulty | Syllabus |
 | --- | --- | --- | --- | --- |
-| [CSCI 2406](../courses/csci-2406.md) | Computer Organization & Architecture | — *(coreq: ENCE 2301)* | `TODO` | — |
+| [CSCI 2406](../courses/csci-2406.md) | Computer Organization & Architecture | — *(coreq: ENCE 2301)* | `TODO` | Yes |
 | [MATH 2406](../courses/math-2406.md) | Probability & Statistics | MATH 1111 | `TODO` | — |
 | [ENCE 2402](../courses/ence-2402.md) | Electric Circuits Design | PHYS 2202; MATH 2305 | `TODO` | — |
-| [CSCI 2304](../courses/csci-2304.md) | Data Structures & Algorithms | CSCI 1202 or CSCI 1101 (B-) | `TODO` | — |
+| [CSCI 2304](../courses/csci-2304.md) | Data Structures & Algorithms | CSCI 1202 or CSCI 1101 (B-) | `TODO` | Yes |
 | [ENCE 3504](../courses/ence-3504.md) | Introduction to Electronics | ENCE 2402 | `TODO` | — |
 | [ENCE 4710](../courses/ence-4710.md) | Signal Processing | MATH 2305 | `TODO` | — |
 
@@ -60,7 +60,7 @@ General education courses (`WRIT`, `COMM`, `SOCS`/`HIST`/`LITR`/`CULT`/`MUSC`, `
 | [CSCI 4701](../courses/csci-4701.md) | Deep Learning | CSCI 4734 | `TODO` | — |
 | [CSCI 4734](../courses/csci-4734.md) | Machine Learning | Senior Standing | `TODO` | Yes |
 | [ENCE 4700](../courses/ence-4700.md) | Introduction to FPGA Design | Senior Standing | `TODO` | — |
-| [CSCI 3510](../courses/csci-3510.md) | Principles of Operating Systems | CSCI 2406 | `TODO` | — |
+| [CSCI 3510](../courses/csci-3510.md) | Principles of Operating Systems | CSCI 2406 | `TODO` | Yes |
 | [ELNG 3500](../courses/elng-3500.md) | Introduction to Telecommunication | — | `TODO` | — |
 | [ENCE 4807](../courses/ence-4807.md) | Control Engineering | MATH 2305 | `TODO` | — |
 | [ENCE 4833](../courses/ence-4833.md) | Mobile Robotics | Senior Standing | `TODO` | — |
@@ -72,4 +72,4 @@ General education courses (`WRIT`, `COMM`, `SOCS`/`HIST`/`LITR`/`CULT`/`MUSC`, `
 | [ENCE 4733](../courses/ence-4733.md) | Introduction to VLSI | Senior Standing; ENCE 3504 | `TODO` | — |
 | [INFT 4733](../courses/inft-4733.md) | Cryptography & Network Security | MATH 1101; MATH 3501; CSCI 2303 | `TODO` | — |
 | [MENG 4700](../courses/meng-4700.md) | CAD (Computer-Aided Design) | Senior Standing | `TODO` | — |
-| [INFT 4836](../courses/inft-4836.md) | Introduction to Big Data Analytics | Senior Standing | `TODO` | — |
+| [INFT 4836](../courses/inft-4836.md) | Introduction to Big Data Analytics | Senior Standing | `TODO` | Yes |
